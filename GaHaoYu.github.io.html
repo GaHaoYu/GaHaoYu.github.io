@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>打光大師：人像布光小遊戲</title>
+<style>
+:root{--bg:#0e0d0c;--fg:#efe9df;--mut:#9a9186;--card:#191715;--line:#2c2926;--acc:#d9a441;--ok:#6fcf8f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f0e6;--fg:#1c1a17;--mut:#6b6358;--card:#ebe4d6;--line:#d4cab8;--acc:#9c6a12;--ok:#2e8b57}}
+:root[data-theme="light"]{--bg:#f5f0e6;--fg:#1c1a17;--mut:#6b6358;--card:#ebe4d6;--line:#d4cab8;--acc:#9c6a12;--ok:#2e8b57}
+:root[data-theme="dark"]{--bg:#0e0d0c;--fg:#efe9df;--mut:#9a9186;--card:#191715;--line:#2c2926;--acc:#d9a441;--ok:#6fcf8f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;line-height:1.7}
+main{max-width:860px;margin:0 auto;padding:2rem 1.2rem 3rem}
+h1{text-align:center;font-size:clamp(2rem,7vw,3.2rem);letter-spacing:.12em;margin:.2em 0}
+.sub{text-align:center;color:var(--acc);letter-spacing:.35em;font-size:.8rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin:1rem 0}
+.hide{display:none}
+button{font:inherit;background:var(--acc);color:#111;border:0;padding:.55em 1.6em;border-radius:99px;cursor:pointer;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+.ctr{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.stage{background:#000;border:1px solid var(--line);border-radius:6px;height:320px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:background .6s}
+.stage svg{height:300px;max-width:100%}
+.lbl{position:absolute;top:8px;left:12px;font-size:.8rem;color:#fff;opacity:.75;z-index:2}
+#wait{position:absolute;color:#fff;opacity:.6;z-index:2;font-size:.95rem}
+.stage svg.dg{position:absolute;right:8px;top:8px;width:150px;height:76px;background:rgba(0,0,0,.5);border-radius:6px;z-index:2}
+.sl{display:flex;align-items:center;gap:.8rem;margin:.5rem 0;font-size:.9rem}
+.sl b{width:5.5em;font-weight:400;color:var(--mut)}
+.sl input{flex:1;accent-color:var(--acc)}
+.sl output{width:3.8em;text-align:right}
+.rd{color:var(--acc);font-size:.85rem;letter-spacing:.2em}
+.q{font-size:1.25rem;margin:.1em 0}
+.stars{font-size:1.8rem;color:var(--acc);letter-spacing:.2em}
+.big{font-size:3rem;color:var(--acc);line-height:1.2}
+ul{margin:.4rem 0 0;padding-left:1.2rem;color:var(--mut)}
+.help{font-size:.85rem;color:var(--mut)}
+@media(max-width:620px){.two{grid-template-columns:1fr}.stage{height:250px}.stage svg{height:230px}}
+</style>
+</head>
+<body>
+<main>
+<div class="sub">LIGHTING · GAME</div>
+<h1>打光大師</h1>
+
+<div id="start" class="card ctr">
+<p>你是攝影棚裡的打光師，面前是一尊大衛雕像的頭部。<br>每一題會給你一種經典人像布光的描述，請調整光源，完成後提交評分。<br>共 5 題，答案會在提交後揭曉。</p>
+<button id="go">開始挑戰</button>
+</div>
+
+<div id="play" class="hide">
+<div class="card">
+<div class="rd" id="rd"></div>
+<p class="q" id="qn"></p>
+<p id="qt" style="margin:.2em 0;color:var(--mut)"></p>
+</div>
+<div class="two">
+<div class="stage" id="s1"><span class="lbl">你的打光</span><svg class="dg" id="d1" viewBox="0 0 190 96"></svg><svg id="h1" viewBox="0 0 300 360"></svg></div>
+<div class="stage" id="s2"><span class="lbl">標準答案</span><span id="wait">提交後揭曉</span><svg class="dg" id="d2" viewBox="0 0 190 96" style="display:none"></svg><svg id="h2" viewBox="0 0 300 360"></svg></div>
+</div>
+<div class="card">
+<div id="ctl"></div>
+<p class="help">方位：負值＝光源在畫面左側，正值＝右側，±180° 代表在主體後方。高度：正值在上方，負值在下方。</p>
+<div class="ctr"><button id="sub">提交評分</button></div>
+</div>
+<div id="res" class="card ctr hide">
+<div class="stars" id="st"></div>
+<div class="big" id="sc"></div>
+<ul id="fb" style="text-align:left;display:inline-block"></ul>
+<p><button id="nx">下一題</button></p>
+</div>
+</div>
+
+<div id="end" class="card ctr hide">
+<div class="rd">FINAL SCORE</div>
+<div class="big" id="tot"></div>
+<p class="q" id="rank"></p>
+<p id="rmk" style="color:var(--mut)"></p>
+<button id="again">再玩一次</button>
+</div>
+</main>
+<script>
+var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)};
+var H=[[150,62,26],[118,66,24],[182,66,24],[95,84,24],[205,84,24],[135,48,20],[165,48,20],[86,110,20],[214,110,20],[112,94,20],[150,88,24],[188,94,20],[78,136,15],[222,136,15],[108,72,18]];
+var PL=[[60,50,108,128,-.85,.1,.5],[106,50,194,128,0,.45,.9],[192,50,240,128,.85,.1,.5],[60,126,132,192,-.55,0,.83],[130,126,148,192,-.85,0,.5],[146,126,154,192,0,.1,1],[152,126,170,192,.85,0,.5],[168,126,240,192,.55,0,.83],[60,190,130,234,-.6,-.1,.8],[128,190,172,234,0,-.1,1],[170,190,240,234,.6,-.1,.8],[60,232,136,290,-.5,-.5,.7],[134,232,166,290,0,-.3,.95],[164,232,240,290,.5,-.5,.7]];
+var SIL='M88 140C88 70 212 70 212 140C212 205 185 255 150 268C115 255 88 205 88 140Z',NK='M118 240L112 300Q60 315 30 360L270 360Q240 315 188 300L182 240Z';
+function dir(a,e){a*=Math.PI/180;e*=Math.PI/180;return[Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)]}
+function col(n,P,L,F,ex){var m=Math.hypot(n[0],n[1],n[2]),x=n[0]/m,y=n[1]/m,z=n[2]/m,d1=Math.max(0,x*L[0]+y*L[1]+z*L[2]),d2=Math.max(0,x*F[0]+y*F[1]+z*F[2]),al=[.95,.92,.86];
+return'rgb('+[0,1,2].map(function(c){var v=al[c]*(P.amb+P.kc[c]*P.key*d1+P.fc[c]*P.fill*d2)+(ex||0);return Math.round(255*Math.pow(Math.min(1,Math.max(0,v)),.8))}).join(',')+')'}
+var HN=0;
+function Head(svg,stage){
+var id=++HN,u=function(n){return'url(#'+n+id+')'};
+function mk(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+var d=mk('defs',{});
+function flt(n){var f=mk('filter',{id:n+id,x:'-30%',y:'-30%',width:'160%',height:'160%'},d);return mk('feGaussianBlur',{stdDeviation:2},f)}
+var fb=flt('sb'),fn=flt('nsf'),fr=flt('rb'),fh=flt('hb');fh.setAttribute('stdDeviation',5);
+function clip(n,t,a){mk(t,a,mk('clipPath',{id:n+id},d))}
+clip('sil','path',{d:SIL});clip('nk','path',{d:NK});clip('cl','rect',{x:0,y:0,width:150,height:360});clip('cr','rect',{x:150,y:0,width:150,height:360});
+var halo=['cl','cr'].map(function(c){var g=mk('g',{'clip-path':u(c),filter:u('hb'),opacity:0});mk('path',{d:SIL,fill:'none',stroke:'#ffd98a','stroke-width':12},g);H.forEach(function(h){mk('circle',{cx:h[0],cy:h[1],r:h[2],fill:'none',stroke:'#ffd98a','stroke-width':12},g)});return g});
+var nk0=mk('path',{d:NK}),cg=mk('g',{'clip-path':u('nk')}),chin=mk('ellipse',{cx:150,cy:276,rx:44,ry:18,fill:'#120d09'},cg);
+var base=mk('path',{d:SIL}),g1=mk('g',{'clip-path':u('sil')}),g1b=mk('g',{filter:u('sb')},g1);
+var rc=PL.map(function(p){return mk('rect',{x:p[0],y:p[1],width:p[2]-p[0],height:p[3]-p[1]},g1b)});
+var g2=mk('g',{'clip-path':u('sil')}),g2b=mk('g',{filter:u('nsf'),fill:'#120d09'},g2);
+var eyes=[mk('ellipse',{cx:120,cy:150,rx:22,ry:10},g2b),mk('ellipse',{cx:180,cy:150,rx:22,ry:10},g2b)];
+var ns=[mk('line',{x1:150,y1:188,x2:150,y2:188,stroke:'#120d09','stroke-width':13,'stroke-linecap':'round'},g2b),mk('line',{x1:150,y1:158,x2:150,y2:158,stroke:'#120d09','stroke-width':7,'stroke-linecap':'round'},g2b)];
+var g3=mk('g',{fill:'none',stroke:'#1a1410','stroke-linecap':'round',opacity:.5});
+['M104 153Q120 141 136 153','M106 157Q120 164 134 157','M164 153Q180 141 196 153','M166 157Q180 164 194 157','M100 138Q120 128 140 138','M160 138Q180 128 200 138','M132 221Q141 216 150 219Q159 216 168 221','M130 223Q150 232 170 223'].forEach(function(p,i){mk('path',{d:p,'stroke-width':i>3&&i<6?4:1.6,opacity:i>3&&i<6?.35:1},g3)});
+[[120,153,4.5,4.5],[180,153,4.5,4.5],[143,193,3,2],[157,193,3,2]].forEach(function(e){mk('ellipse',{cx:e[0],cy:e[1],rx:e[2],ry:e[3],fill:'#1a1410',stroke:'none'},g3)});
+var hc=H.map(function(h){return mk('circle',{cx:h[0],cy:h[1],r:h[2],stroke:'rgba(20,14,10,.3)','stroke-width':1.2})});
+var hi=H.map(function(h){return mk('circle',{cx:h[0],cy:h[1],r:h[2]*.5,fill:'#fff'})});
+var rim=['cl','cr'].map(function(c){var g=mk('g',{'clip-path':u(c),filter:u('rb'),opacity:0});mk('path',{d:SIL,fill:'none',stroke:'#ffe2a0','stroke-width':6},g);H.forEach(function(h){mk('circle',{cx:h[0],cy:h[1],r:h[2],fill:'none',stroke:'#ffe2a0','stroke-width':3},g)});return g});
+mk('path',{d:SIL,fill:'none',stroke:'rgba(0,0,0,.22)'});
+return{render:function(P){var L=dir(P.az,P.el),F=dir(P.faz,P.fel),kk=Math.max(0,P.key-.9*P.fill);
+fb.setAttribute('stdDeviation',2+P.soft*.6);fn.setAttribute('stdDeviation',P.soft*.6);
+PL.forEach(function(p,i){rc[i].setAttribute('fill',col(p.slice(4),P,L,F))});
+nk0.setAttribute('fill',col([0,-.2,.95],P,L,F));base.setAttribute('fill',col([0,0,1],P,L,F));
+H.forEach(function(h,i){var nx=(h[0]-150)/70,ny=(100-h[1])/50;hc[i].setAttribute('fill',col([nx,ny,.7],P,L,F,P.hair*Math.max(0,ny)*.9));
+hi[i].setAttribute('cx',h[0]+L[0]*h[2]*.4);hi[i].setAttribute('cy',h[1]-L[1]*h[2]*.4);hi[i].setAttribute('opacity',L[2]>0?Math.min(1,P.key)*.28:0)});
+chin.setAttribute('transform','translate('+(-L[0]*14)+','+(L[1]*20)+')');chin.setAttribute('opacity',L[2]>-.2?.65*Math.min(1,P.key)*Math.min(1,Math.max(0,L[1]+.25))*(1-(P.fel<0?P.fill*.5:0)):0);
+var eo=L[2]>0?.15+.5*Math.max(0,L[1])*Math.min(1,kk+.2):.1;eyes.forEach(function(e){e.setAttribute('opacity',eo)});
+var k=22/Math.max(L[2],.35),dx=-L[0]*k,dy=L[1]*k,m=Math.hypot(dx,dy);if(m>48){dx*=48/m;dy*=48/m}
+ns[0].setAttribute('x2',150+dx);ns[0].setAttribute('y2',188+dy);ns[1].setAttribute('x2',150+dx*.5);ns[1].setAttribute('y2',158+dy*.5);
+var no=L[2]>-.1?.6*Math.min(1,kk):0;ns.forEach(function(n){n.setAttribute('opacity',no)});
+halo[0].setAttribute('opacity',P.rl*.8);halo[1].setAttribute('opacity',P.rr*.8);rim[0].setAttribute('opacity',P.rl);rim[1].setAttribute('opacity',P.rr);
+stage.style.background='radial-gradient(circle at 50% 40%,#3a3f47,#0b0b0d 80%)'}}}
+
+function fillDir(az){var a=Math.abs(az);return a<20?[0,-35]:a>100?[0,10]:[-az*.8,10]}
+function toP(v){var f=fillDir(v.az);return{az:v.az,el:v.el,key:v.key,fill:v.fill,faz:f[0],fel:f[1],amb:.06-.03*v.rim,soft:5,kc:[1,.96,.9],fc:[1,1,1],rl:v.rim,rr:v.rim,hair:v.rim*.9}}
+var C=[{n:'林布蘭光',t:'光從側上方照來，暗側臉頰出現一小塊三角形光斑。',az:-45,el:40,key:1,fill:.05,rim:0,fl:1,side:1},
+{n:'蝴蝶光',t:'光源在臉的正前方偏上，鼻子下方出現蝴蝶形的小陰影。',az:0,el:55,key:1,fill:.1,rim:0},
+{n:'分割光',t:'光從正側面打來，臉被一分為二，一半明亮、一半沒入黑暗。',az:-90,el:5,key:1,fill:0,rim:0,fl:1,side:1},
+{n:'貝殼光',t:'上方主光加下方補光，像貝殼夾住臉部，陰影幾乎被填滿。',az:0,el:50,key:1,fill:.6,rim:0},
+{n:'逆光剪影',t:'光從主體後方打來，臉沉入暗處，只有髮絲與輪廓發亮。',az:170,el:15,key:1,fill:0,rim:.9,fl:1}];
+var SL=[['az','光源方位',-180,180,1,'°'],['el','光源高度',-60,80,1,'°'],['key','主光強度',0,1.3,.05,''],['fill','輔光強度',0,1,.05,''],['rim','輪廓光',0,1,.05,'']];
+var h1=Head($('h1'),$('s1')),h2=Head($('h2'),$('s2')),V,T,R=0,tot=0,ctl=$('ctl'),ins={},outs={};
+SL.forEach(function(s){var r=document.createElement('div');r.className='sl';r.innerHTML='<b>'+s[1]+'</b><input type="range" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'"><output></output>';ctl.appendChild(r);ins[s[0]]=r.querySelector('input');outs[s[0]]=r.querySelector('output');
+ins[s[0]].addEventListener('input',function(){V[s[0]]=+ins[s[0]].value;sync()})});
+function sync(){SL.forEach(function(s){outs[s[0]].textContent=(s[0]=='key'||s[0]=='fill'||s[0]=='rim'?Math.round(V[s[0]]*100)+'%':V[s[0]]+s[5])});h1.render(toP(V));dg($('d1'),V)}
+function dg(el,v){var r=Math.PI/180,p=function(a){return[48+30*Math.sin(a*r),48+30*Math.cos(a*r)]},s='<text x="2" y="9" font-size="8" fill="#fff" opacity=".6">俯視</text><text x="100" y="9" font-size="8" fill="#fff" opacity=".6">側視（高度）</text><line x1="95" y1="12" x2="95" y2="92" stroke="#fff" opacity=".15"/>',
+L=function(a,c,rr){var q=p(a);return'<line x1="'+q[0]+'" y1="'+q[1]+'" x2="48" y2="48" stroke="'+c+'" stroke-dasharray="3 3" opacity=".6"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+rr+'" fill="'+c+'"/>'};
+s+='<circle cx="48" cy="48" r="12" fill="#8a8378"/><path d="M43 58L48 65L53 58Z" fill="#8a8378"/>';
+if(v.fill>.05)s+=L(fillDir(v.az)[0],'#e8e8e8',4.5);
+if(v.rim>.05)s+=L(-150,'#7fc8ff',4)+L(150,'#7fc8ff',4);
+s+=L(v.az,'#ffcf5a',6)+'<rect x="41" y="86" width="14" height="8" rx="2" fill="#ccc"/>';
+var f=Math.cos(v.az*r)>=0?1:-1,x=145-30*Math.cos(v.el*r)*f,y=48-30*Math.sin(v.el*r);
+s+='<circle cx="145" cy="48" r="12" fill="#8a8378"/><path d="M133 43L127 48L133 53Z" fill="#8a8378"/><rect x="98" y="44" width="8" height="8" rx="2" fill="#ccc"/><line x1="'+x+'" y1="'+y+'" x2="145" y2="48" stroke="#ffcf5a" stroke-dasharray="3 3" opacity=".6"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#ffcf5a"/>';
+el.innerHTML=s}
+function show(id,on){$(id).classList.toggle('hide',!on)}
+function round(){var c=C[R],s=c.fl&&Math.random()<.5?-1:1;T={az:c.az*s,el:c.el,key:c.key,fill:c.fill,rim:c.rim};V={az:0,el:0,key:1,fill:0,rim:0};
+SL.forEach(function(x){ins[x[0]].value=V[x[0]];ins[x[0]].disabled=false});
+$('rd').textContent='第 '+(R+1)+' / '+C.length+' 題';$('qn').textContent='請打出「'+c.n+'」';
+$('qt').textContent=c.t+(c.side?'光源在畫面'+(T.az<0?'左':'右')+'側。':'');
+$('wait').style.display='';$('h2').style.visibility='hidden';$('d2').style.display='none';show('res',false);$('sub').disabled=false;$('sub').style.display='';sync()}
+function sc(a,b){var da=Math.abs(((a.az-b.az+540)%360)-180),e=[Math.min(1,da/50)*.3,Math.min(1,Math.abs(a.el-b.el)/35)*.25,Math.min(1,Math.abs(a.key-b.key)/.6)*.15,Math.min(1,Math.abs(a.fill-b.fill)/.45)*.15,Math.min(1,Math.abs(a.rim-b.rim)/.5)*.15];return Math.round(100*(1-e.reduce(function(x,y){return x+y})))}
+$('go').onclick=function(){R=0;tot=0;show('start',false);show('end',false);show('play',true);round()};
+$('sub').onclick=function(){var n=sc(V,T),f=[],da=((V.az-T.az+540)%360)-180;tot+=n;
+SL.forEach(function(x){ins[x[0]].disabled=true});$('sub').style.display='none';
+if(Math.abs(da)>12)f.push('光源方位偏'+(da>0?'右':'左')+'了約 '+Math.round(Math.abs(da))+'°');
+if(Math.abs(V.el-T.el)>12)f.push('光源'+(V.el>T.el?'太高':'太低')+'，差約 '+Math.round(Math.abs(V.el-T.el))+'°');
+if(Math.abs(V.key-T.key)>.2)f.push('主光'+(V.key>T.key?'太強':'太弱'));
+if(Math.abs(V.fill-T.fill)>.15)f.push('輔光'+(V.fill>T.fill?'太多':'不足'));
+if(Math.abs(V.rim-T.rim)>.25)f.push('輪廓光'+(V.rim>T.rim?'太強':'不足'));
+if(!f.length)f.push('非常精準，幾乎和標準答案一模一樣！');
+h2.render(toP(T));dg($('d2'),T);$('d2').style.display='';$('wait').style.display='none';$('h2').style.visibility='visible';
+var st=n>=85?3:n>=60?2:n>=35?1:0;$('st').textContent='★★★'.slice(0,st)+'☆☆☆'.slice(0,3-st);$('sc').textContent=n+' 分';
+$('fb').innerHTML=f.map(function(x){return'<li>'+x+'</li>'}).join('');$('nx').textContent=R<C.length-1?'下一題':'查看總成績';show('res',true);$('res').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('nx').onclick=function(){R++;if(R<C.length){round()}else{show('play',false);show('end',true);var t=tot;$('tot').textContent=t+' / '+C.length*100;
+var r=t>=425?['光影大師','你對光的掌握已臻化境，隨時可以進棚開工。']:t>=325?['資深攝影師','方位與強度都拿捏得不錯，細節再打磨就是大師。']:t>=200?['見習打光師','已經抓到感覺了，多觀察陰影的形狀與位置。']:['新手學徒','別氣餒！試著對照鼻影與臉頰光斑的位置再來一次。'];
+$('rank').textContent=r[0];$('rmk').textContent=r[1]}};
+$('again').onclick=function(){$('go').onclick()};
+</script>
+</body>
+</html>
